@@ -1,9 +1,9 @@
 @echo off
-set "LOCAL_VERSION=1.10.4"
+set "LOCAL_VERSION=1.0.4"
 
 :: External commands
 if "%~1"=="status_ybzapret" (
-    call :test_service zapret soft
+    call :test_service ybzapret soft
     call :tcp_enable
     exit /b
 )
@@ -53,7 +53,7 @@ if "%1"=="admin" (
 
 :: MENU ================================
 setlocal EnableDelayedExpansion
-title ZAPRET SERVICE MANAGER v!LOCAL_VERSION!
+title YBZAPRET SERVICE MANAGER v!LOCAL_VERSION!
 :menu
 
 cls
@@ -66,7 +66,7 @@ call :get_strategy_name
 set "menu_choice=null"
 
 echo.
-echo   ZAPRET SERVICE MANAGER v!LOCAL_VERSION!
+echo   YBZAPRET SERVICE MANAGER v!LOCAL_VERSION!
 echo.  !CurrentStrategy!
 echo   ----------------------------------------
 echo.
@@ -142,12 +142,12 @@ exit /b
 cls
 chcp 437 > nul
 
-sc query "zapret" >nul 2>&1
+sc query "ybzapret" >nul 2>&1
 if !errorlevel!==0 (
-    for /f "tokens=2*" %%A in ('reg query "HKLM\System\CurrentControlSet\Services\zapret" /v zapret-discord-youtube 2^>nul') do echo Service strategy installed from "%%B"
+    for /f "tokens=2*" %%A in ('reg query "HKLM\System\CurrentControlSet\Services\ybzapret" /v ybzapret 2^>nul') do echo Service strategy installed from "%%B"
 )
 
-call :test_service zapret
+call :test_service ybzapret
 call :test_service WinDivert
 
 set "BIN_PATH=%~dp0bin\"
@@ -195,7 +195,7 @@ exit /b
 cls
 chcp 65001 > nul
 
-set SRVCNAME=zapret
+set SRVCNAME=ybzapret
 sc query "!SRVCNAME!" >nul 2>&1
 if !errorlevel!==0 (
     net stop %SRVCNAME%
@@ -353,13 +353,13 @@ set SRVCNAME=zapret
 
 net stop %SRVCNAME% >nul 2>&1
 sc delete %SRVCNAME% >nul 2>&1
-sc create %SRVCNAME% binPath= "\"%BIN_PATH%winws.exe\" !ARGS!" DisplayName= "zapret" start= auto
+sc create %SRVCNAME% binPath= "\"%BIN_PATH%winws.exe\" !ARGS!" DisplayName= "ybzapret" start= auto
 sc description %SRVCNAME% "Zapret DPI bypass software"
 sc start %SRVCNAME%
 for %%F in ("!file%choice%!") do (
     set "filename=%%~nF"
 )
-reg add "HKLM\System\CurrentControlSet\Services\zapret" /v zapret-discord-youtube /t REG_SZ /d "!filename!" /f
+reg add "HKLM\System\CurrentControlSet\Services\ybzapret" /v ybzapret /t REG_SZ /d "!filename!" /f
 
 pause
 goto menu
@@ -371,8 +371,7 @@ chcp 437 > nul
 cls
 
 :: Set current version and URLs
-set "GITHUB_VERSION_URL=https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/main/.service/version.txt"
-set "GITHUB_RELEASE_URL=https://github.com/Flowseal/zapret-discord-youtube/releases/tag/"
+set "https://github.com/xxilia462-netizen/ybzapret/archive/refs/heads/main.zip"
 set "GITHUB_DOWNLOAD_URL=https://github.com/Flowseal/zapret-discord-youtube/releases/latest"
 
 :: Get the latest version from GitHub
@@ -380,7 +379,7 @@ for /f "delims=" %%A in ('powershell -NoProfile -Command "(Invoke-WebRequest -Ur
 
 :: Error handling
 if not defined GITHUB_VERSION (
-    echo Warning: failed to fetch the latest version. This warning does not affect the operation of zapret
+    echo Warning: failed to fetch the latest version. This warning does not affect the operation of ybzapret
     timeout /T 9
     if "%1"=="soft" exit 
     goto menu
@@ -413,8 +412,8 @@ goto menu
 chcp 437 > nul
 cls
 
-:: Zapret path
-call :PrintGreen "Zapret is installed in: '%~dp0'"
+:: Ybzapret path
+call :PrintGreen "Ybzapret is installed in: '%~dp0'"
 echo:
 
 :: Base Filtering Engine
@@ -422,7 +421,7 @@ sc query BFE | findstr /I "RUNNING" > nul
 if !errorlevel!==0 (
     call :PrintGreen "Base Filtering Engine check passed"
 ) else (
-    call :PrintRed "[X] Base Filtering Engine is not running. This service is required for zapret to work"
+    call :PrintRed "[X] Base Filtering Engine is not running. This service is required for ybzapret to work"
 )
 echo:
 
@@ -484,7 +483,7 @@ echo:
 :: Intel Connectivity Network Service
 sc query | findstr /I "Intel" | findstr /I "Connectivity" | findstr /I "Network" > nul
 if !errorlevel!==0 (
-    call :PrintRed "[X] Intel Connectivity Network Service found. It conflicts with zapret"
+    call :PrintRed "[X] Intel Connectivity Network Service found. It conflicts with ybzapret"
     call :PrintRed "https://github.com/ValdikSS/GoodbyeDPI/issues/541#issuecomment-2661670982"
 ) else (
     call :PrintGreen "Intel Connectivity check passed"
@@ -514,7 +513,7 @@ echo:
 :: SmartByte
 sc query | findstr /I "SmartByte" > nul
 if !errorlevel!==0 (
-    call :PrintRed "[X] SmartByte services found. SmartByte conflicts with zapret"
+    call :PrintRed "[X] SmartByte services found. SmartByte conflicts with ybzapret"
     call :PrintRed "Try to uninstall or disable SmartByte through services.msc"
 ) else (
     call :PrintGreen "SmartByte check passed"
@@ -525,7 +524,7 @@ echo:
 powershell -NoProfile -Command "if ('%~dp0' -match '[\u0430-\u044F\u0410-\u042F\u0451\u0401]') { exit 0 } else { exit 1 }"
 if !errorlevel!==0 (
     call :PrintYellow "[?] The path where Zapret is installed contains Cyrillic characters"
-    call :PrintYellow "If bypass doesn't work, try to move Zapret to another directory, for example in C:\zapret"
+    call :PrintYellow "If bypass doesn't work, try to move Ybzapret to another directory, for example in C:\ybzapret"
 ) else (
     call :PrintGreen "Cyrillic path check passed"
 )
@@ -536,7 +535,7 @@ if defined OneDrive (
     echo %~dp0\ | findstr /I /C:"%OneDrive%\\" > nul
     if !errorlevel!==0 (
         call :PrintRed "[X] Zapret is installed in a OneDrive folder"
-        call :PrintRed "If bypass doesn't work, try to move Zapret to another directory, for example in C:\zapret"
+        call :PrintRed "If bypass doesn't work, try to move Ybzapret to another directory, for example in C:\ybzapret"
     ) else (
         call :PrintGreen "OneDrive check passed"
     )
@@ -563,7 +562,7 @@ if !errorlevel!==0 (
             set "VPN_SERVICES=!VPN_SERVICES!,%%A"
         )
     )
-    call :PrintYellow "[?] VPN services found:!VPN_SERVICES!. Some VPNs can conflict with zapret"
+    call :PrintYellow "[?] VPN services found:!VPN_SERVICES!. Some VPNs can conflict with ybzapret"
     call :PrintYellow "Make sure that all VPNs are disabled"
 ) else (
     call :PrintGreen "VPN check passed"
@@ -652,7 +651,7 @@ if !winws_running! neq 0 if !windivert_running!==0 (
 )
 
 :: Conflicting bypasses
-set "conflicting_services=GoodbyeDPI discordfix_zapret winws1 winws2"
+set "conflicting_services=GoodbyeDPI discordfix_ybzapret winws1 winws2"
 set "found_any_conflict=0"
 set "found_conflicts="
 
@@ -1147,7 +1146,7 @@ cls
 
 set "hostsFile=%SystemRoot%\System32\drivers\etc\hosts"
 set "hostsUrl=https://raw.githubusercontent.com/Flowseal/zapret-discord-youtube/refs/heads/main/.service/hosts"
-set "tempFile=%TEMP%\zapret_hosts.txt"
+set "tempFile=%TEMP%\ybzapret_hosts.txt"
 set "needsUpdate=0"
 
 set "cacheBuster=%RANDOM%%RANDOM%%RANDOM%"
@@ -1226,7 +1225,7 @@ if %errorLevel% neq 0 (
 
 echo Starting configuration tests in PowerShell window...
 echo.
-start "" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0utils\test zapret.ps1"
+start "" powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0utils\test ybzapret.ps1"
 pause
 goto menu
 
@@ -1234,7 +1233,7 @@ goto menu
 :: Get strategy name
 :get_strategy_name
 set "CurrentStrategy="
-for /f "tokens=2*" %%A in ('reg query "HKLM\System\CurrentControlSet\Services\zapret" /v zapret-discord-youtube 2^>nul') do set "CurrentStrategy=Strategy: %%B"
+for /f "tokens=2*" %%A in ('reg query "HKLM\System\CurrentControlSet\Services\ybzapret" /v ybzapret 2^>nul') do set "CurrentStrategy=Strategy: %%B"
 exit /b
 
 
@@ -1304,7 +1303,7 @@ set "extracted=1"
 if not exist "%~dp0bin\" set "extracted=0"
 
 if "%extracted%"=="0" (
-    echo Zapret must be extracted from archive first or bin folder not found for some reason
+    echo Ybzapret must be extracted from archive first or bin folder not found for some reason
     pause
     exit
 )
